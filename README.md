@@ -1,23 +1,38 @@
-Smart-Manufacturing-Adaptive-Control-Dataset
+# Smart-Manufacturing-Adaptive-Control-Dataset
 
-https://www.kaggle.com/datasets/programmer3/smart-manufacturing-adaptive-control-dataset?resource=download
+A check of whether this Kaggle dataset can be used for predictive maintenance.
 
-Comments and thoughts:
+**Data:** [Smart Manufacturing Adaptive Control Dataset on Kaggle](https://www.kaggle.com/datasets/programmer3/smart-manufacturing-adaptive-control-dataset), included as `smart_manufacturing_dataset.csv`.
 
-Predictive maintenance is always a very interesting field to look at, but there is a lack of public datasets to work on. Here, we tried to use a Kaggle dataset to see if this dataset is vaiable for such EDA.
+## Comments and thoughts
 
-For the data train/test split, we considered both a “split by machine ID” and a typical random split strategy. Then, we used a RandomForest and an XGBoost to see if it is possible to perform a 3-class classification, where the classes are:
+Predictive maintenance is a very interesting field, but there is a lack of public datasets to work on. This EDA looks at whether this one is viable.
 
-{
-    'Needs Maintenance': 1141, 
-    'Unstable': 1141, 
-    'Stable': 1141
-}
+The task is to predict `System_Status`, which has three classes: `Needs Maintenance`, `Unstable` and `Stable`.
 
-This label distribution worries us instantly, as the split is perfectly even. This rarely happens, unless it is a synthetic dataset. Nonetheless, if it is a synthesis dataset, it may still work out.
+**Verdict: no usable signal was found, and the data appears to be randomly generated. It is not suitable for this classification task.**
 
-Unfortunately, after performing the multi-class classification, we got a F1 score of approximately 0.344, which means that it is unable to distingush the classes; the confusion matrix clearly shows that.
+## Evidence
 
-Here comes the final check to see if the dataset is even viable; using t-SNE to see if the data are separable in anyway. From the results, it appears that the data is not separable; hence, it would not be possible to perform any valuable classification task for this dataset.
+3,423 rows, 99 machines, 17 features, no missing values or duplicates.
 
-Conclusion and verdict: This dataset is synthetic and cannot be used.
+| Check | Result |
+|---|---|
+| Class counts | Exactly 1,141 each |
+| Continuous features | All close to flat (uniform) distributions |
+| Largest correlation between any two features | 0.063 |
+| Features that differ between classes | None, after correcting for 17 tests |
+| XGBoost, macro F1 (random / by machine) | 0.329 / 0.331 |
+| Random forest, macro F1 (random / by machine) | 0.336 / 0.329 |
+| Random forest on shuffled labels (10 runs) | 0.302 to 0.350 |
+
+Scores come from 5-fold cross-validation. The models do no better than when the labels are shuffled, and the t-SNE plot shows no grouping by class.
+
+Real process data would normally show related variables and uneven classes. This is evidence that the data is synthetic, not proof: the source would need to confirm it. The checks also cover single rows only. The data has no timestamps, so patterns over time cannot be examined.
+
+## Run it
+
+```bash
+pip install -r requirements.txt
+jupyter notebook main_eda.ipynb
+```
